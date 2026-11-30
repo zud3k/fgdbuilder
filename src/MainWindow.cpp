@@ -14,6 +14,7 @@
 #include "FGDProjectIO.h"
 #include "FGDValidator.h"
 #include "FGDHighlighter.h"
+#include "WindowGeometry.h"
 #include "Version.h"
 #include <QMenuBar>
 #include <QToolBar>
@@ -56,7 +57,6 @@ static bool renameInVisChild(FGDAutoVisGroupChild &c, const QString &from, const
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     setWindowTitle("FGDBuilder");
     setWindowIcon(QIcon(":/icons/app.png"));
-    setMinimumSize(900, 600);
     m_undoStack = new QUndoStack(this);
     m_undoStack->setUndoLimit(200);
 
@@ -71,7 +71,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
     m_recentFiles = settings.value("recentFiles").toStringList();
     updateRecentFilesMenu();
-    restoreGeometry(settings.value("mainWindowGeometry").toByteArray());
+    WindowGeometry::restore(this, settings.value("mainWindowGeometry").toByteArray(), QSize(900, 600));
     restoreState(settings.value("mainWindowState").toByteArray());
     if (m_splitter) {
         QByteArray sp = settings.value("mainSplitter").toByteArray();

@@ -1,6 +1,7 @@
 #include "EntityEditor.h"
 #include "KeyvalueEditor.h"
 #include "IOEditor.h"
+#include "WindowGeometry.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFormLayout>
@@ -28,11 +29,10 @@ EntityEditor::EntityEditor(QWidget *parent, const FGDEntity &entity, const QStri
     : QDialog(parent), m_original(entity), m_index(index), m_knownBases(knownBases)
 {
     setWindowTitle("Entity Editor");
-    setMinimumSize(720, 820);
     setupUi();
     populateFrom(entity);
     QSettings settings("FGDBuilder", "FGDBuilder");
-    restoreGeometry(settings.value("entityEditorGeometry").toByteArray());
+    WindowGeometry::restore(this, settings.value("entityEditorGeometry").toByteArray(), QSize(720, 820));
 }
 
 void EntityEditor::setupUi() {

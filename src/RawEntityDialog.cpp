@@ -2,6 +2,7 @@
 #include "FGDGenerator.h"
 #include "FGDHighlighter.h"
 #include "FGDImporter.h"
+#include "WindowGeometry.h"
 #include <QDialogButtonBox>
 #include <QFont>
 #include <QSettings>
@@ -11,7 +12,6 @@ RawEntityDialog::RawEntityDialog(QWidget *parent, const FGDEntity &entity)
     : QDialog(parent)
 {
     setWindowTitle("Edit as raw FGD: " + entity.className);
-    resize(860, 640);
     QVBoxLayout *layout = new QVBoxLayout(this);
     QLabel *hint = new QLabel("Edit the full FGD text of this class. It is parsed again when you press OK. "
                               "If the text has errors they are shown here and nothing is lost.");
@@ -40,7 +40,7 @@ RawEntityDialog::RawEntityDialog(QWidget *parent, const FGDEntity &entity)
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
     QSettings settings("FGDBuilder", "FGDBuilder");
-    restoreGeometry(settings.value("rawEntityDialogGeometry").toByteArray());
+    WindowGeometry::restore(this, settings.value("rawEntityDialogGeometry").toByteArray(), QSize(860, 640));
 }
 
 bool RawEntityDialog::parseEntity(const QString &text, FGDEntity &out, QString &error) {

@@ -5,7 +5,7 @@ CONFIG += c++17
 TARGET = fgdbuilder
 TEMPLATE = app
 
-VERSION = 1.2.0
+VERSION = 1.2.1
 DEFINES += FGDBUILDER_VERSION=\\\"$$VERSION\\\"
 
 SOURCES += \
@@ -30,6 +30,7 @@ SOURCES += \
     src/RawEntityDialog.cpp \
     src/ClassPickerDialog.cpp \
     src/UndoCommands.cpp \
+    src/WindowGeometry.cpp \
     src/DiscordRPC.cpp
 
 HEADERS += \
@@ -55,6 +56,7 @@ HEADERS += \
     src/ClassPickerDialog.h \
     src/FGDData.h \
     src/UndoCommands.h \
+    src/WindowGeometry.h \
     src/DiscordRPC.h
 
 RC_FILE = fgdbuilder.rc
