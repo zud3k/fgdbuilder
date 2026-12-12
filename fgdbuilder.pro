@@ -1,11 +1,11 @@
-QT += core gui widgets
+QT += core gui widgets network
 
 CONFIG += c++17
 
 TARGET = fgdbuilder
 TEMPLATE = app
 
-VERSION = 1.2.1
+VERSION = 1.3.0
 DEFINES += FGDBUILDER_VERSION=\\\"$$VERSION\\\"
 
 SOURCES += \
@@ -31,7 +31,12 @@ SOURCES += \
     src/ClassPickerDialog.cpp \
     src/UndoCommands.cpp \
     src/WindowGeometry.cpp \
-    src/DiscordRPC.cpp
+    src/DiscordRPC.cpp \
+    src/ArchiveExtractor.cpp \
+    src/UpdateChecker.cpp \
+    src/UpdateInstaller.cpp \
+    src/UpdateDialog.cpp \
+    src/UpdateManager.cpp
 
 HEADERS += \
     src/Version.h \
@@ -57,10 +62,16 @@ HEADERS += \
     src/FGDData.h \
     src/UndoCommands.h \
     src/WindowGeometry.h \
-    src/DiscordRPC.h
+    src/DiscordRPC.h \
+    src/ArchiveExtractor.h \
+    src/UpdateChecker.h \
+    src/UpdateInstaller.h \
+    src/UpdateDialog.h \
+    src/UpdateManager.h
 
 RC_FILE = fgdbuilder.rc
 
 RESOURCES += resources.qrc
 
+LIBS += -larchive
 win32: LIBS += -luser32

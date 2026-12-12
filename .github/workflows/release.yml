@@ -25,7 +25,7 @@ jobs:
       - name: Install Qt
         run: |
           sudo apt-get update
-          sudo apt-get install -y qt6-base-dev qmake6 build-essential
+          sudo apt-get install -y qt6-base-dev qmake6 build-essential libarchive-dev
 
       - name: Build
         run: |
@@ -65,6 +65,7 @@ jobs:
             mingw-w64-x86_64-make
             mingw-w64-x86_64-qt6-base
             mingw-w64-x86_64-qt6-tools
+            mingw-w64-x86_64-libarchive
 
       - name: Read version
         id: ver
@@ -107,6 +108,7 @@ jobs:
               cp -n "$dll" "$name/"
             done
           done
+          ls "$name"/libarchive-*.dll "$name"/tls/*.dll
           echo "package=$name" >> "$GITHUB_ENV"
 
       - name: Zip
@@ -129,6 +131,10 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum fgdbuilder-*-linux-x86_64.tar.gz fgdbuilder-*-windows-x86_64.zip > SHA256SUMS
 
       - uses: softprops/action-gh-release@v2
         with:

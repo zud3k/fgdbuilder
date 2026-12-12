@@ -3,6 +3,7 @@
 #include "MainWindow.h"
 #include "DiscordRPC.h"
 #include "ConsoleMode.h"
+#include "UpdateInstaller.h"
 #include "Version.h"
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -37,5 +38,6 @@ int main(int argc, char *argv[]) {
 
     int ret = app.exec();
     DiscordRPC::instance().shutdown();
+    UpdateInstaller::launchPendingRestart();
     return ret;
 }

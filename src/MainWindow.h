@@ -12,6 +12,8 @@
 #include "FGDResolver.h"
 #include "UndoCommands.h"
 
+class UpdateManager;
+
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
@@ -77,6 +79,8 @@ private:
     QString projectDir() const;
     void updateDiscord(const QString &fileLabel);
     QString currentFileLabel() const;
+    bool prepareForUpdate();
+    void restartForUpdate();
 
     QListWidget *m_entityList;
     QTextEdit *m_preview;
@@ -92,6 +96,7 @@ private:
     QMenu *m_recentMenu;
     QStringList m_recentFiles;
     QSplitter *m_splitter = nullptr;
+    UpdateManager *m_updates = nullptr;
     bool m_discordEnabled = true;
     bool m_discordShowFile = true;
     static const int MaxRecentFiles = 10;

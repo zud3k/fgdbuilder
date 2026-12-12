@@ -15,6 +15,7 @@
 #include "FGDValidator.h"
 #include "FGDHighlighter.h"
 #include "WindowGeometry.h"
+#include "UpdateManager.h"
 #include "Version.h"
 #include <QMenuBar>
 #include <QToolBar>
@@ -42,6 +43,7 @@
 #include <QUndoCommand>
 #include <QSet>
 #include <QRegularExpression>
+#include <QTimer>
 #include <algorithm>
 #include <functional>
 
@@ -64,6 +66,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     m_discordEnabled = settings.value("discord/enabled", true).toBool();
     m_discordShowFile = settings.value("discord/showFileName", true).toBool();
 
+    m_updates = new UpdateManager(this);
+    m_updates->setBeforeInstall([this]{ return prepareForUpdate(); });
+    connect(m_updates, &UpdateManager::restartRequested, this, [this]{ restartForUpdate(); });
+
     setupUi();
     setupMenuBar();
     setupToolBar();
@@ -85,6 +91,15 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
         setWindowTitle(title);
     });
     updateDiscord("No file open");
+
+    connect(m_updates, &UpdateManager::status, this, [this](const QString &text){ m_statusLabel->setText(text); });
+    QTimer::singleShot(3000, m_updates, [this]{ m_updates->runStartupTasks(); });
+
+    QString reopen = settings.value("update/reopenFile").toString();
+    if (!reopen.isEmpty()) {
+        settings.remove("update/reopenFile");
+        if (QFile::exists(reopen)) QTimer::singleShot(0, this, [this, reopen]{ loadFromFile(reopen); });
+    }
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {
@@ -315,7 +330,16 @@ void MainWindow::setupMenuBar() {
         updateDiscord(currentFileLabel());
     });
 
+    QAction *updateAct = settingsMenu->addAction("Check for &updates on startup");
+    updateAct->setCheckable(true);
+    updateAct->setChecked(m_updates->autoCheckEnabled());
+    connect(updateAct, &QAction::toggled, this, [this](bool on) {
+        m_updates->setAutoCheckEnabled(on);
+    });
+
     QMenu *helpMenu = menuBar()->addMenu("&Help");
+    helpMenu->addAction(makeAction("Check for &Updates...", this, [this]{ m_updates->checkNow(); }));
+    helpMenu->addSeparator();
     helpMenu->addAction(makeAction("&About FGDBuilder", this, [this]{ showAbout(); }));
 }
 
@@ -330,6 +354,30 @@ void MainWindow::setupToolBar() {
     tb->addAction(QIcon(":/icons/add.png"), "Add Entity", this, &MainWindow::addEntity);
     tb->addAction(QIcon(":/icons/delete.png"), "Remove Entity", this, &MainWindow::removeEntity);
     tb->addAction(QIcon(":/icons/edit.png"), "Edit Entity", this, &MainWindow::editEntity);
+}
+
+bool MainWindow::prepareForUpdate() {
+    if (m_undoStack->isClean()) return true;
+    QMessageBox box(QMessageBox::Question, "Unsaved Changes",
+        "You have unsaved changes. FGDBuilder will restart to finish the update.",
+        QMessageBox::NoButton, this);
+    QPushButton *saveBtn = box.addButton("Save and Update", QMessageBox::AcceptRole);
+    QPushButton *discardBtn = box.addButton("Update Without Saving", QMessageBox::DestructiveRole);
+    box.addButton("Cancel", QMessageBox::RejectRole);
+    box.setDefaultButton(saveBtn);
+    box.exec();
+    if (box.clickedButton() == saveBtn) {
+        saveProject();
+        return m_undoStack->isClean();
+    }
+    return box.clickedButton() == discardBtn;
+}
+
+void MainWindow::restartForUpdate() {
+    QSettings settings("FGDBuilder", "FGDBuilder");
+    if (!m_filePath.isEmpty()) settings.setValue("update/reopenFile", m_filePath);
+    m_undoStack->setClean();
+    close();
 }
 
 QString MainWindow::currentFileLabel() const {
