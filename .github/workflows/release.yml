@@ -57,15 +57,13 @@ jobs:
 
       - uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
-          suppress-deprecation-warnings: msystem-mingw64
           install: >-
-            mingw-w64-x86_64-toolchain
-            mingw-w64-x86_64-make
-            mingw-w64-x86_64-qt6-base
-            mingw-w64-x86_64-qt6-tools
-            mingw-w64-x86_64-libarchive
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-make
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-libarchive
 
       - name: Read version
         id: ver
@@ -80,11 +78,11 @@ jobs:
       - name: Show toolchain
         run: |
           pacman -Q | grep -i -E "qt6|make|toolchain" || true
-          ls /mingw64/bin | grep -i -E "qmake|make|windeployqt" || true
+          ls /ucrt64/bin | grep -i -E "qmake|make|windeployqt" || true
 
       - name: Build
         run: |
-          qmake=$(command -v qmake6 || command -v qmake-qt6 || command -v qmake || find /mingw64 -iname 'qmake*.exe' | head -n 1)
+          qmake=$(command -v qmake6 || command -v qmake-qt6 || command -v qmake || find /ucrt64 -iname 'qmake*.exe' | head -n 1)
           make_tool=$(command -v mingw32-make || command -v make)
           echo "qmake: $qmake"
           echo "make: $make_tool"
@@ -98,12 +96,12 @@ jobs:
           name="fgdbuilder-${{ steps.ver.outputs.version }}-windows-x86_64"
           mkdir "$name"
           cp release/fgdbuilder.exe LICENSE README.md "$name/"
-          deploy=$(command -v windeployqt6 || command -v windeployqt || find /mingw64 -iname 'windeployqt*.exe' | head -n 1)
+          deploy=$(command -v windeployqt6 || command -v windeployqt || find /ucrt64 -iname 'windeployqt*.exe' | head -n 1)
           echo "windeployqt: $deploy"
           "$deploy" --release --no-translations "$name/fgdbuilder.exe"
           for pass in 1 2; do
             for f in "$name/fgdbuilder.exe" $(find "$name" -name '*.dll'); do
-              ldd "$f" | awk '/\/mingw64\//{print $3}'
+              ldd "$f" | awk '/\/ucrt64\//{print $3}'
             done | sort -u | while read -r dll; do
               cp -n "$dll" "$name/"
             done

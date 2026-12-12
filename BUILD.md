@@ -11,10 +11,12 @@ libarchive (BSD-2-Clause) unpacks the downloaded updates. The project links it w
 
 ---
 
-## Windows (MSYS2 / MinGW-w64)
+## Windows (MSYS2 UCRT64)
+
+Run these commands in the MSYS2 UCRT64 shell.
 
 ```bash
-pacman -S mingw-w64-x86_64-toolchain mingw-w64-x86_64-make mingw-w64-x86_64-qt6-base mingw-w64-x86_64-qt6-tools mingw-w64-x86_64-libarchive
+pacman -S mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-make mingw-w64-ucrt-x86_64-qt6-base mingw-w64-ucrt-x86_64-libarchive
 qmake6 fgdbuilder.pro
 mingw32-make
 ```
